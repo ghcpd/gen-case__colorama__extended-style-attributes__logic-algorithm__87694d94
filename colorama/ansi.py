@@ -129,7 +129,7 @@ class AnsiStyle(AnsiCodes):
     REVERSE   = 7
     HIDDEN    = 8
     STRIKETHROUGH = 9
-    NORMAL    = 21
+    NORMAL    = 22
     RESET_ALL = 0
 
     # Reset codes for individual decorations
