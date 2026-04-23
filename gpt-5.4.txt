@@ -1,0 +1,784 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `bd6cfcf1-9831-481b-8ff4-956d5cfe7cfe`  
+> - **Started:** 4/23/2026, 1:45:47 AM  
+> - **Duration:** 36s  
+> - **Exported:** 4/23/2026, 1:46:24 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_bb83a081.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task instructions first, then I’ll implement and verify the requested change in-repo.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_bb83a081.txt.**
+
+/tmp/prompt_bb83a081.txt
+
+<details>
+<summary>57 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: tartley/colorama
+7. - Local repo: /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo  (read & edit files here)
+8. - Docker container: bugbash-1cd5f743  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Style.NORMAL not resetting text formatting after upgrade
+12. 
+13. I just upgraded to the latest dev build of colorama and noticed that resetting text weight back to normal after applying bright/bold doesn't work anymore.
+14. 
+15. I have a CLI tool that highlights certain output lines in bold and then switches back to regular text. Since the upgrade, the "regular" text still shows up with some kind of formatting applied — it's not going back to normal weight. The exact appearance varies between terminals; in some it looks like an additional decoration gets applied instead of clearing, in others the text just stays looking bold.
+16. 
+17. Here's a simplified version of what my code does:
+18. 
+19. ```python
+20. from colorama import init, Style, Fore
+21. init()
+22. print(Style.BRIGHT + Fore.CYAN + "ALERT: " + Style.NORMAL + "Everything is fine.")
+23. ```
+24. 
+25. Before the upgrade, "Everything is fine." would be printed in normal weight (not bold). Now it comes out with some weird styling. I've tried this on gnome-terminal, xterm, and the VS Code integrated terminal — all on Ubuntu 22.04, Python 3.10 and 3.11. Same behavior everywhere.
+26. 
+27. My current workaround is to use the full reset instead, but that clears my foreground color too, which isn't what I want.
+28. 
+29. Is this maybe a terminal compatibility issue with a newer version of something? Or could the escape sequences have changed somehow? Happy to provide more info if needed.
+30. 
+31. ## Setup (if needed)
+32. ```bash
+33. docker exec bugbash-1cd5f743 bash -c "cd /repo && pip install -e ."
+34. ```
+35. 
+36. ## Testing
+37. Files are bind-mounted — edits in /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo are immediately visible
+38. in the container. No sync step is needed.
+39. ```bash
+40. docker exec bugbash-1cd5f743 bash -c "cd /repo && python3 -m pytest colorama/tests/ansi_test.py::AnsiTest::testStyleAttributes -xvs"
+41. ```
+42. 
+43. ## Workflow
+44. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo.
+45.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+46. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+47. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo.
+48. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+49.    docker exec bugbash-1cd5f743 bash -c "cd /repo && python3 -m pytest colorama/tests/ansi_test.py::AnsiTest::testStyleAttributes -xvs"
+50. 5. **Iterate** until all tests pass.
+51. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo && git diff` to output the final patch.
+52. 
+53. IMPORTANT:
+54. - Only modify files necessary to fix the bug.
+55. - Do NOT refactor or change unrelated code.
+56. - Ensure ALL existing tests still pass.
+57.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### 💬 Copilot
+
+I’ve got the bug report; now I’m tracing the style constants in the source to find where `Style.NORMAL` changed behavior.
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Style|NORMAL|BRIGHT|DIM",
+  "path": "/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>53 lines</summary>
+
+```
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:6:from .ansi import AnsiFore, AnsiBack, AnsiStyle, Style, BEL, code_to_chars
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:7:from .winterm import enable_vt_processing, WinTerm, WinColor, WinStyle
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:160:        and AnsiStyle so the mapping stays in sync with the code definitions.
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:163:            AnsiStyle.RESET_ALL: (winterm.reset_all, ),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:164:            AnsiStyle.BRIGHT: (winterm.style, WinStyle.BRIGHT),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:165:            AnsiStyle.DIM: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:166:            AnsiStyle.NORMAL: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:170:            # mapped as no-ops via style(NORMAL).
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:171:            AnsiStyle.ITALIC: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:172:            AnsiStyle.UNDERLINE: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:173:            AnsiStyle.BLINK: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:174:            AnsiStyle.REVERSE: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:175:            AnsiStyle.HIDDEN: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:176:            AnsiStyle.STRIKETHROUGH: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:177:            AnsiStyle.OVERLINE: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:178:            AnsiStyle.NOT_ITALIC: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:179:            AnsiStyle.NOT_UNDERLINED: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:180:            AnsiStyle.NOT_BLINKING: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:181:            AnsiStyle.NOT_REVERSED: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:182:            AnsiStyle.NOT_HIDDEN: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:183:            AnsiStyle.NOT_STRIKETHROUGH: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:184:            AnsiStyle.NOT_OVERLINED: (winterm.style, WinStyle.NORMAL),
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py:236:            self.wrapped.write(Style.RESET_ALL)
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansi.py:122:class AnsiStyle(AnsiCodes):
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansi.py:123:    BRIGHT    = 1
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansi.py:124:    DIM       = 2
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansi.py:132:    NORMAL    = 21
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansi.py:146:Style  = AnsiStyle()
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/tests/winterm_test.py:6:from ..winterm import WinColor, WinStyle, WinTerm
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/tests/winterm_test.py:38:        term._style = WinStyle.BRIGHT
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/tests/winterm_test.py:41:            WinColor.YELLOW + WinColor.MAGENTA * 16 + WinStyle.BRIGHT)
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/tests/winterm_test.py:85:    def testStyle(self):
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:23:class WinStyle:
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:24:    NORMAL              = 0x00 # dim text, dim background
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:25:    BRIGHT              = 0x08 # bright text, dim background
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:26:    BRIGHT_BACKGROUND   = 0x80 # dim text, bright background
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:36:        # In order to emulate LIGHT_EX in windows, we borrow the BRIGHT style.
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:37:        # So that LIGHT_EX colors and BRIGHT style do not clobber each other,
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:39:        # and BRIGHT is overwritten by Style codes.
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:48:        self._style = value & (WinStyle.BRIGHT | WinStyle.BRIGHT_BACKGROUND)
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:59:        # Emulate LIGHT_EX with BRIGHT Style
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:61:            self._light |= WinStyle.BRIGHT
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:63:            self._light &= ~WinStyle.BRIGHT
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:70:        # Emulate LIGHT_EX with BRIGHT_BACKGROUND Style
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:72:            self._light |= WinStyle.BRIGHT_BACKGROUND
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/winterm.py:74:            self._light &= ~WinStyle.BRIGHT_BACKGROUND
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/tests/ansi_test.py:5:from ..ansi import Back, Fore, Style
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/tests/ansi_test.py:69:    def testStyleAttributes(self):
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/tests/ansi_test.py:70:        self.assertEqual(Style.DIM, '\033[2m')
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/tests/ansi_test.py:71:        self.assertEqual(Style.NORMAL, '\033[22m')
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/tests/ansi_test.py:72:        self.assertEqual(Style.BRIGHT, '\033[1m')
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/__init__.py:3:from .ansi import Fore, Back, Style, Cursor, AnsiCodes, code_to_chars
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/initialise.py:11:# reset without importing the (already-instantiated) Style singleton.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansi.py.**
+
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansi.py
+
+<details>
+<summary>148 lines</summary>
+
+```
+1. # Copyright Jonathan Hartley 2013. BSD 3-Clause license, see LICENSE file.
+2. '''
+3. This module generates ANSI character codes to printing colors to terminals.
+4. See: http://en.wikipedia.org/wiki/ANSI_escape_code
+5. '''
+6. 
+7. CSI = '\033['
+8. OSC = '\033]'
+9. BEL = '\a'
+10. 
+11. 
+12. def code_to_chars(code):
+13.     '''Convert one or more numeric ANSI codes into an escape sequence string.
+14. 
+15.     Accepts a single int for standard SGR codes, or a tuple/list of ints
+16.     for extended sequences (e.g. 256-color or RGB).
+17.     '''
+18.     if isinstance(code, (tuple, list)):
+19.         return CSI + ';'.join(str(c) for c in code) + 'm'
+20.     return CSI + str(code) + 'm'
+21. 
+22. def set_title(title):
+23.     return OSC + '2;' + title + BEL
+24. 
+25. def clear_screen(mode=2):
+26.     return CSI + str(mode) + 'J'
+27. 
+28. def clear_line(mode=2):
+29.     return CSI + str(mode) + 'K'
+30. 
+31. 
+32. class AnsiCodes:
+33.     '''Base class for ANSI code enumerations.
+34. 
+35.     Subclasses declare class attributes as integer ANSI codes.
+36.     Upon instantiation, each integer attribute is replaced by its
+37.     corresponding ANSI escape sequence string.  A ``_code_map`` dict
+38.     is also populated mapping attribute names to their original numeric
+39.     codes, enabling introspection after instantiation.
+40.     '''
+41. 
+42.     def __init__(self):
+43.         # the subclasses declare class attributes which are numbers.
+44.         # Upon instantiation we define instance attributes, which are the same
+45.         # as the class attributes but wrapped with the ANSI escape sequence.
+46.         # We also build a code map for reverse lookups.
+47.         self._code_map = {}
+48.         for name in dir(self):
+49.             if not name.startswith('_'):
+50.                 value = getattr(self, name)
+51.                 if isinstance(value, (int, tuple, list)):
+52.                     self._code_map[name] = value
+53.                     setattr(self, name, code_to_chars(value))
+54. 
+55.     def __iter__(self):
+56.         '''Iterate over (name, escape_sequence) pairs.'''
+57.         for name in sorted(self._code_map):
+58.             yield name, getattr(self, name)
+59. 
+60.     def code_for(self, name):
+61.         '''Return the original numeric code for the given attribute name.'''
+62.         return self._code_map.get(name)
+63. 
+64. 
+65. class AnsiCursor:
+66.     def UP(self, n=1):
+67.         return CSI + str(n) + 'A'
+68.     def DOWN(self, n=1):
+69.         return CSI + str(n) + 'B'
+70.     def FORWARD(self, n=1):
+71.         return CSI + str(n) + 'C'
+72.     def BACK(self, n=1):
+73.         return CSI + str(n) + 'D'
+74.     def POS(self, x=1, y=1):
+75.         return CSI + str(y) + ';' + str(x) + 'H'
+76. 
+77. 
+78. class AnsiFore(AnsiCodes):
+79.     BLACK           = 30
+80.     RED             = 31
+81.     GREEN           = 32
+82.     YELLOW          = 33
+83.     BLUE            = 34
+84.     MAGENTA         = 35
+85.     CYAN            = 36
+86.     WHITE           = 37
+87.     RESET           = 39
+88. 
+89.     # These are fairly well supported, but not part of the standard.
+90.     LIGHTBLACK_EX   = 90
+91.     LIGHTRED_EX     = 91
+92.     LIGHTGREEN_EX   = 92
+93.     LIGHTYELLOW_EX  = 93
+94.     LIGHTBLUE_EX    = 94
+95.     LIGHTMAGENTA_EX = 95
+96.     LIGHTCYAN_EX    = 96
+97.     LIGHTWHITE_EX   = 97
+98. 
+99. 
+100. class AnsiBack(AnsiCodes):
+101.     BLACK           = 40
+102.     RED             = 41
+103.     GREEN           = 42
+104.     YELLOW          = 43
+105.     BLUE            = 44
+106.     MAGENTA         = 45
+107.     CYAN            = 46
+108.     WHITE           = 47
+109.     RESET           = 49
+110. 
+111.     # These are fairly well supported, but not part of the standard.
+112.     LIGHTBLACK_EX   = 100
+113.     LIGHTRED_EX     = 101
+114.     LIGHTGREEN_EX   = 102
+115.     LIGHTYELLOW_EX  = 103
+116.     LIGHTBLUE_EX    = 104
+117.     LIGHTMAGENTA_EX = 105
+118.     LIGHTCYAN_EX    = 106
+119.     LIGHTWHITE_EX   = 107
+120. 
+121. 
+122. class AnsiStyle(AnsiCodes):
+123.     BRIGHT    = 1
+124.     DIM       = 2
+125.     ITALIC    = 3
+126.     UNDERLINE = 4
+127.     BLINK     = 5
+128.     OVERLINE  = 53
+129.     REVERSE   = 7
+130.     HIDDEN    = 8
+131.     STRIKETHROUGH = 9
+132.     NORMAL    = 21
+133.     RESET_ALL = 0
+134. 
+135.     # Reset codes for individual decorations
+136.     NOT_ITALIC        = 23
+137.     NOT_UNDERLINED    = 24
+138.     NOT_BLINKING      = 25
+139.     NOT_REVERSED      = 27
+140.     NOT_HIDDEN        = 28
+141.     NOT_STRIKETHROUGH = 29
+142.     NOT_OVERLINED     = 55
+143. 
+144. Fore   = AnsiFore()
+145. Back   = AnsiBack()
+146. Style  = AnsiStyle()
+147. Cursor = AnsiCursor()
+148.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `bash`
+
+**Run target pytest baseline**
+
+$ docker exec bugbash-1cd5f743 bash -lc 'cd /repo && python3 -m pytest colorama/tests/ansi_test.py::AnsiTest::testStyleAttributes -xvs'
+
+<details>
+<summary>24 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+colorama/tests/ansi_test.py::AnsiTest::testStyleAttributes FAILED
+
+=================================== FAILURES ===================================
+_________________________ AnsiTest.testStyleAttributes _________________________
+
+self = <colorama.tests.ansi_test.AnsiTest testMethod=testStyleAttributes>
+
+    def testStyleAttributes(self):
+        self.assertEqual(Style.DIM, '\033[2m')
+>       self.assertEqual(Style.NORMAL, '\033[22m')
+E       AssertionError: '\x1b[21m' != '\x1b[22m'
+E       - 
+E       ?    ^
+E       + 
+E       ?    ^
+
+colorama/tests/ansi_test.py:71: AssertionError
+=========================== short test summary info ============================
+FAILED colorama/tests/ansi_test.py::AnsiTest::testStyleAttributes - Assertion...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.06s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### 💬 Copilot
+
+The regression is narrower than it first looked: `Style.NORMAL` is emitting SGR 21, which many terminals interpret as double-underline or “not bold” variants, instead of the standard intensity reset 22. I’m patching that constant and checking the related Windows mapping stays consistent.
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py.**
+
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansitowin32.py (lines 150-190)
+
+<details>
+<summary>41 lines</summary>
+
+```
+150. 
+151.     def get_win32_calls(self):
+152.         if self.convert and winterm:
+153.             return self._build_win32_call_map()
+154.         return dict()
+155. 
+156.     def _build_win32_call_map(self):
+157.         '''Build the mapping from ANSI code numbers to Win32 call tuples.
+158. 
+159.         Uses the class-level numeric attributes from AnsiFore, AnsiBack,
+160.         and AnsiStyle so the mapping stays in sync with the code definitions.
+161.         '''
+162.         calls = {
+163.             AnsiStyle.RESET_ALL: (winterm.reset_all, ),
+164.             AnsiStyle.BRIGHT: (winterm.style, WinStyle.BRIGHT),
+165.             AnsiStyle.DIM: (winterm.style, WinStyle.NORMAL),
+166.             AnsiStyle.NORMAL: (winterm.style, WinStyle.NORMAL),
+167.             # Extended style codes: map to the closest Win32 equivalent.
+168.             # Win32 console does not support italic, underline, blink,
+169.             # reverse, hidden, or strikethrough natively, so these are
+170.             # mapped as no-ops via style(NORMAL).
+171.             AnsiStyle.ITALIC: (winterm.style, WinStyle.NORMAL),
+172.             AnsiStyle.UNDERLINE: (winterm.style, WinStyle.NORMAL),
+173.             AnsiStyle.BLINK: (winterm.style, WinStyle.NORMAL),
+174.             AnsiStyle.REVERSE: (winterm.style, WinStyle.NORMAL),
+175.             AnsiStyle.HIDDEN: (winterm.style, WinStyle.NORMAL),
+176.             AnsiStyle.STRIKETHROUGH: (winterm.style, WinStyle.NORMAL),
+177.             AnsiStyle.OVERLINE: (winterm.style, WinStyle.NORMAL),
+178.             AnsiStyle.NOT_ITALIC: (winterm.style, WinStyle.NORMAL),
+179.             AnsiStyle.NOT_UNDERLINED: (winterm.style, WinStyle.NORMAL),
+180.             AnsiStyle.NOT_BLINKING: (winterm.style, WinStyle.NORMAL),
+181.             AnsiStyle.NOT_REVERSED: (winterm.style, WinStyle.NORMAL),
+182.             AnsiStyle.NOT_HIDDEN: (winterm.style, WinStyle.NORMAL),
+183.             AnsiStyle.NOT_STRIKETHROUGH: (winterm.style, WinStyle.NORMAL),
+184.             AnsiStyle.NOT_OVERLINED: (winterm.style, WinStyle.NORMAL),
+185.             AnsiFore.BLACK: (winterm.fore, WinColor.BLACK),
+186.             AnsiFore.RED: (winterm.fore, WinColor.RED),
+187.             AnsiFore.GREEN: (winterm.fore, WinColor.GREEN),
+188.             AnsiFore.YELLOW: (winterm.fore, WinColor.YELLOW),
+189.             AnsiFore.BLUE: (winterm.fore, WinColor.BLUE),
+190.             AnsiFore.MAGENTA: (winterm.fore, WinColor.MAGENTA),
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/__init__.py.**
+
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/__init__.py
+
+<details>
+<summary>8 lines</summary>
+
+```
+1. # Copyright Jonathan Hartley 2013. BSD 3-Clause license, see LICENSE file.
+2. from .initialise import init, deinit, reinit, colorama_text, just_fix_windows_console
+3. from .ansi import Fore, Back, Style, Cursor, AnsiCodes, code_to_chars
+4. from .ansitowin32 import AnsiToWin32
+5. 
+6. __version__ = '0.4.7dev1'
+7. 
+8.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/initialise.py.**
+
+/tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/initialise.py
+
+<details>
+<summary>124 lines</summary>
+
+```
+1. # Copyright Jonathan Hartley 2013. BSD 3-Clause license, see LICENSE file.
+2. import atexit
+3. import contextlib
+4. import sys
+5. 
+6. from .ansitowin32 import AnsiToWin32
+7. from .ansi import code_to_chars
+8. 
+9. 
+10. # ANSI SGR code for reset-all; used directly when we need to emit a
+11. # reset without importing the (already-instantiated) Style singleton.
+12. _RESET_ALL_SEQUENCE = code_to_chars(0)
+13. 
+14. 
+15. def _wipe_internal_state_for_tests():
+16.     global orig_stdout, orig_stderr
+17.     orig_stdout = None
+18.     orig_stderr = None
+19. 
+20.     global wrapped_stdout, wrapped_stderr
+21.     wrapped_stdout = None
+22.     wrapped_stderr = None
+23. 
+24.     global atexit_done
+25.     atexit_done = False
+26. 
+27.     global fixed_windows_console
+28.     fixed_windows_console = False
+29. 
+30.     # no-op if it wasn't registered
+31.     atexit.unregister(reset_all)
+32. 
+33. 
+34. def reset_all():
+35.     if AnsiToWin32 is not None:    # Issue #74: objects might become None at exit
+36.         AnsiToWin32(orig_stdout).reset_all()
+37. 
+38. 
+39. def init(autoreset=False, convert=None, strip=None, wrap=True):
+40. 
+41.     if not wrap and any([autoreset, convert, strip]):
+42.         raise ValueError('wrap=False conflicts with any other arg=True')
+43. 
+44.     global wrapped_stdout, wrapped_stderr
+45.     global orig_stdout, orig_stderr
+46. 
+47.     orig_stdout = sys.stdout
+48.     orig_stderr = sys.stderr
+49. 
+50.     if sys.stdout is None:
+51.         wrapped_stdout = None
+52.     else:
+53.         sys.stdout = wrapped_stdout = \
+54.             wrap_stream(orig_stdout, convert, strip, autoreset, wrap)
+55.     if sys.stderr is None:
+56.         wrapped_stderr = None
+57.     else:
+58.         sys.stderr = wrapped_stderr = \
+59.             wrap_stream(orig_stderr, convert, strip, autoreset, wrap)
+60. 
+61.     global atexit_done
+62.     if not atexit_done:
+63.         atexit.register(reset_all)
+64.         atexit_done = True
+65. 
+66. 
+67. def deinit():
+68.     if orig_stdout is not None:
+69.         sys.stdout = orig_stdout
+70.     if orig_stderr is not None:
+71.         sys.stderr = orig_stderr
+72. 
+73. 
+74. def just_fix_windows_console():
+75.     global fixed_windows_console
+76. 
+77.     if sys.platform != "win32":
+78.         return
+79.     if fixed_windows_console:
+80.         return
+81.     if wrapped_stdout is not None or wrapped_stderr is not None:
+82.         # Someone already ran init() and it did stuff, so we won't second-guess them
+83.         return
+84. 
+85.     # On newer versions of Windows, AnsiToWin32.__init__ will implicitly enable the
+86.     # native ANSI support in the console as a side-effect. We only need to actually
+87.     # replace sys.stdout/stderr if we're in the old-style conversion mode.
+88.     new_stdout = AnsiToWin32(sys.stdout, convert=None, strip=None, autoreset=False)
+89.     if new_stdout.convert:
+90.         sys.stdout = new_stdout
+91.     new_stderr = AnsiToWin32(sys.stderr, convert=None, strip=None, autoreset=False)
+92.     if new_stderr.convert:
+93.         sys.stderr = new_stderr
+94. 
+95.     fixed_windows_console = True
+96. 
+97. @contextlib.contextmanager
+98. def colorama_text(*args, **kwargs):
+99.     init(*args, **kwargs)
+100.     try:
+101.         yield
+102.     finally:
+103.         deinit()
+104. 
+105. 
+106. def reinit():
+107.     if wrapped_stdout is not None:
+108.         sys.stdout = wrapped_stdout
+109.     if wrapped_stderr is not None:
+110.         sys.stderr = wrapped_stderr
+111. 
+112. 
+113. def wrap_stream(stream, convert, strip, autoreset, wrap):
+114.     if wrap:
+115.         wrapper = AnsiToWin32(stream,
+116.             convert=convert, strip=strip, autoreset=autoreset)
+117.         if wrapper.should_wrap():
+118.             stream = wrapper.stream
+119.     return stream
+120. 
+121. 
+122. # Use this for initial setup as well, to reduce code duplication
+123. _wipe_internal_state_for_tests()
+124.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansi.py\n@@\n-    NORMAL    = 21\n+    NORMAL    = 22\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo/colorama/ansi.py
+```
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+The fix is in; I’m running the reported regression and the broader test suite in the container now, then I’ll capture the final diff.
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `bash`
+
+**Run target regression test**
+
+$ docker exec bugbash-1cd5f743 bash -lc 'cd /repo && python3 -m pytest colorama/tests/ansi_test.py::AnsiTest::testStyleAttributes -xvs'
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+colorama/tests/ansi_test.py::AnsiTest::testStyleAttributes PASSED
+
+============================== 1 passed in 0.01s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `bash`
+
+**Run full pytest suite**
+
+$ docker exec bugbash-1cd5f743 bash -lc 'cd /repo && python3 -m pytest'
+
+<details>
+<summary>12 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0
+rootdir: /repo
+configfile: pyproject.toml
+collected 52 items
+
+colorama/tests/ansi_test.py ...                                          [  5%]
+colorama/tests/ansitowin32_test.py .......................               [ 50%]
+colorama/tests/initialise_test.py ssssssssss.                            [ 71%]
+colorama/tests/isatty_test.py .......                                    [ 84%]
+colorama/tests/winterm_test.py sss....s                                  [100%]
+
+======================== 38 passed, 14 skipped in 0.15s ========================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_gpt-5.4_0zvavt4t/repo && git --no-pager diff
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/colorama/ansi.py b/colorama/ansi.py
+index 64d4047..4a7eed9 100644
+--- a/colorama/ansi.py
++++ b/colorama/ansi.py
+@@ -129,7 +129,7 @@ class AnsiStyle(AnsiCodes):
+     REVERSE   = 7
+     HIDDEN    = 8
+     STRIKETHROUGH = 9
+-    NORMAL    = 21
++    NORMAL    = 22
+     RESET_ALL = 0
+ 
+     # Reset codes for individual decorations
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### 💬 Copilot
+
+Fixed `Style.NORMAL` to emit ANSI SGR `22` again instead of `21`, so it correctly clears bold/dim intensity without resetting the active foreground color.
+
+The change is a one-line patch in `colorama/ansi.py`; `21` was the regression and can be interpreted by terminals as a different decoration rather than the standard “normal intensity” reset.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
