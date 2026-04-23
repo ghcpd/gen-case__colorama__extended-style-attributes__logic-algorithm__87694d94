@@ -1,0 +1,56 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: tartley/colorama
+- Local repo: /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_claude-sonnet-4.6_40l18xtf/repo  (read & edit files here)
+- Docker container: bugbash-f70645b2  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Style.NORMAL not resetting text formatting after upgrade
+
+I just upgraded to the latest dev build of colorama and noticed that resetting text weight back to normal after applying bright/bold doesn't work anymore.
+
+I have a CLI tool that highlights certain output lines in bold and then switches back to regular text. Since the upgrade, the "regular" text still shows up with some kind of formatting applied — it's not going back to normal weight. The exact appearance varies between terminals; in some it looks like an additional decoration gets applied instead of clearing, in others the text just stays looking bold.
+
+Here's a simplified version of what my code does:
+
+```python
+from colorama import init, Style, Fore
+init()
+print(Style.BRIGHT + Fore.CYAN + "ALERT: " + Style.NORMAL + "Everything is fine.")
+```
+
+Before the upgrade, "Everything is fine." would be printed in normal weight (not bold). Now it comes out with some weird styling. I've tried this on gnome-terminal, xterm, and the VS Code integrated terminal — all on Ubuntu 22.04, Python 3.10 and 3.11. Same behavior everywhere.
+
+My current workaround is to use the full reset instead, but that clears my foreground color too, which isn't what I want.
+
+Is this maybe a terminal compatibility issue with a newer version of something? Or could the escape sequences have changed somehow? Happy to provide more info if needed.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-f70645b2 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_claude-sonnet-4.6_40l18xtf/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-f70645b2 bash -c "cd /repo && python3 -m pytest colorama/tests/ansi_test.py::AnsiTest::testStyleAttributes -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_claude-sonnet-4.6_40l18xtf/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_claude-sonnet-4.6_40l18xtf/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-f70645b2 bash -c "cd /repo && python3 -m pytest colorama/tests/ansi_test.py::AnsiTest::testStyleAttributes -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__colorama__extended-style-attributes__logic-algorithm__87694d94_claude-sonnet-4.6_40l18xtf/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
